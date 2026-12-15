@@ -1,0 +1,28 @@
+package com.selassies.table.repository;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.springframework.stereotype.Repository;
+
+import com.selassies.table.model.IdempotencyRecord;
+
+@Repository
+public class IdempotencyRepository {
+
+    private final Map<String, IdempotencyRecord> store = new ConcurrentHashMap<>();
+
+    public Optional<IdempotencyRecord> findByKey(String key) {
+        return Optional.ofNullable(store.get(key));
+    }
+
+    public Optional<IdempotencyRecord> saveIfAbsent(IdempotencyRecord record) {
+        return Optional.ofNullable(store.putIfAbsent(record.key(), record));
+    }
+
+    public void deleteCreatedBefore(Instant cutoff) {
+        store.values().removeIf(r -> r.createdAt().isBefore(cutoff));
+    }
+}

@@ -1,8 +1,5 @@
 package com.selassies.table.repository;
 
-import com.selassies.table.model.Reservation;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Comparator;
@@ -11,6 +8,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+
+import org.springframework.stereotype.Repository;
+
+import com.selassies.table.model.Reservation;
 
 @Repository
 public class ReservationRepository {
@@ -35,10 +36,17 @@ public class ReservationRepository {
 
     public Reservation save(Reservation r) {
         Long id = r.getId() != null ? r.getId() : sequence.incrementAndGet();
-        Reservation saved = new Reservation(id, r.getTableId(), r.getDate(), r.getTime(),
-                r.getPartySize(), r.getGuestName(), r.getPhone());
+        Reservation saved = r.withId(id);
         store.put(id, saved);
         return saved;
+    }
+
+    public List<Reservation> findActiveByTableAndDate(Long tableId, LocalDate date) {
+        return findAll().stream()
+                .filter(r -> r.getTableId().equals(tableId))
+                .filter(r -> r.getDate().equals(date))
+                .filter(Reservation::isActive)
+                .toList();
     }
 
     public void deleteById(Long id) { store.remove(id); }
