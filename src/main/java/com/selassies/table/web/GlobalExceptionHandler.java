@@ -19,12 +19,18 @@ import com.selassies.table.exception.InvalidRequestException;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.exception.SlotUnavailableException;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @Schema(description = "Error body used by every endpoint")
     public record ApiError(Instant timestamp, int status, String error, String message,
-                           Map<String, String> fields,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> details) {}
+                        @Schema(description = "Problems with individual input fields, by field or header name")
+                        Map<String, String> fields,
+                        @Schema(description = "Structured data about the request; only present on 409, "
+                                + "where it holds the requested slot")
+                        @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> details) {}
 
 
     @ExceptionHandler(NotFoundException.class)
