@@ -25,4 +25,8 @@ public class IdempotencyRepository {
     public void deleteCreatedBefore(Instant cutoff) {
         store.values().removeIf(r -> r.createdAt().isBefore(cutoff));
     }
+
+    public void deleteByKey(String key) {
+        store.remove(key);
+    }
 }
