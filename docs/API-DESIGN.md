@@ -177,6 +177,8 @@ complete whichever API is used.
 | `PUT /api/reservations/{id}` | Unchanged: 200, or 404 | 404 for a cancelled reservation, as for a deleted one today. Otherwise updates, recalculates `endsAt`, appends `UPDATED` with old and new table, date, time and party size. |
 | `DELETE /api/reservations/{id}` | Unchanged: 204, then 404 on GET | **Soft cancel**: status becomes `CANCELLED`, `CANCELLED` event appended (channel `API_V1`), nothing removed. A second DELETE returns 404, as today. |
 
+Malformed JSON and wrongly-typed path or query values now return the documented ApiError body on all endpoints. The status (400) is unchanged; before, these returned Spring Boot's default error body.
+
 The two seed reservations existed before history was recorded, so they have no `CREATED` event.
 
 **Known limitation:** `POST` and `PUT` on v1 still accept overlapping bookings, because a new 409
