@@ -2,10 +2,13 @@ package com.selassies.table.repository;
 
 import com.selassies.table.model.IdempotencyRecord;
 import com.selassies.table.model.Reservation;
+import com.selassies.table.model.ReservationStatus;
+
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,8 +18,9 @@ class IdempotencyRepositoryTest {
     private final IdempotencyRepository repository = new IdempotencyRepository();
 
     private static IdempotencyRecord record(String key, String fingerprint, Instant at) {
-        Reservation r = new Reservation(1L, 3L, LocalDate.of(2026, 12, 24), LocalTime.of(19, 30),
-                3, "Yaa Boateng", "0209988776");
+        Reservation r = new Reservation(1L, 3L, LocalDate.of(2030, 12, 24), LocalTime.of(19, 30),
+                LocalDateTime.of(2030, 12, 24, 21, 30), 3, "Yaa Boateng", "0209988776",
+                ReservationStatus.CONFIRMED, at);
         return new IdempotencyRecord(key, fingerprint, r, at);
     }
 

@@ -4,7 +4,6 @@ import com.selassies.table.dto.ReservationRequest;
 import com.selassies.table.dto.ReservationResponse;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.model.Reservation;
-import com.selassies.table.repository.DiningTableRepository;
 import com.selassies.table.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,48 +14,35 @@ import java.util.List;
 public class ReservationService {
 
     private final ReservationRepository reservations;
-    private final DiningTableRepository tables;
+    private final BookingService bookings;
 
-    public ReservationService(ReservationRepository reservations, DiningTableRepository tables) {
+    public ReservationService(ReservationRepository reservations, BookingService bookings) {
         this.reservations = reservations;
-        this.tables = tables;
+        this.bookings = bookings;
     }
 
     public List<ReservationResponse> list(LocalDate date) {
         List<Reservation> found = date == null ? reservations.findAll() : reservations.findByDate(date);
-        return found.stream().map(ReservationService::toResponse).toList();
+        return found.stream().filter(Reservation::isActive).map(ReservationService::toResponse).toList();
     }
 
-    public ReservationResponse get(Long id) { return toResponse(find(id)); }
+    public ReservationResponse get(Long id) {
+        return reservations.findById(id)
+                .filter(Reservation::isActive)
+                .map(ReservationService::toResponse)
+                .orElseThrow(() -> new NotFoundException("Reservation " + id + " not found"));
+    }
 
     public ReservationResponse create(ReservationRequest request) {
-        requireTable(request.tableId());
-        Reservation saved = reservations.save(new Reservation(null, request.tableId(), request.date(),
-                request.time(), request.partySize(), request.guestName(), request.phone()));
-        return toResponse(saved);
+        return toResponse(bookings.createLegacy(request));
     }
 
     public ReservationResponse update(Long id, ReservationRequest request) {
-        find(id);
-        requireTable(request.tableId());
-        Reservation saved = reservations.save(new Reservation(id, request.tableId(), request.date(),
-                request.time(), request.partySize(), request.guestName(), request.phone()));
-        return toResponse(saved);
+        return toResponse(bookings.updateLegacy(id, request));
     }
 
     public void delete(Long id) {
-        find(id);
-        reservations.deleteById(id);
-    }
-
-    private Reservation find(Long id) {
-        return reservations.findById(id).orElseThrow(() -> new NotFoundException("Reservation " + id + " not found"));
-    }
-
-    private void requireTable(Long tableId) {
-        if (!tables.existsById(tableId)) {
-            throw new NotFoundException("Table " + tableId + " not found");
-        }
+        bookings.cancelLegacy(id);
     }
 
     static ReservationResponse toResponse(Reservation r) {
