@@ -1,5 +1,6 @@
 package com.selassies.table.repository;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -24,10 +25,10 @@ public class ReservationRepository {
     public ReservationRepository() {
         save(new Reservation(null, 2L, LocalDate.of(2026, 12, 12), LocalTime.of(19, 0),
                 LocalDateTime.of(2026, 12, 12, 21, 0), 4, "Ama Owusu", "0244000111",
-                ReservationStatus.CONFIRMED, null));
+                ReservationStatus.CONFIRMED, Instant.parse("2026-12-01T09:00:00Z")));
         save(new Reservation(null, 1L, LocalDate.of(2026, 12, 12), LocalTime.of(20, 0),
                 LocalDateTime.of(2026, 12, 12, 22, 0), 2, "Kofi Mensah", "0201234567",
-                ReservationStatus.CONFIRMED, null));
+                ReservationStatus.CONFIRMED, Instant.parse("2026-12-01T09:00:00Z")));
     }
 
     public List<Reservation> findAll() {
@@ -47,6 +48,8 @@ public class ReservationRepository {
         return saved;
     }
 
+    // Scans the whole in-memory store: fine for one restaurant. With a database this becomes one
+    // indexed query: WHERE table_id = ? AND date BETWEEN ? AND ? AND status = 'CONFIRMED'.
     public List<Reservation> findActiveByTableBetween(Long tableId, LocalDate from, LocalDate to) {
         return findAll().stream()
                 .filter(Reservation::isActive)

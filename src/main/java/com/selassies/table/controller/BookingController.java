@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.selassies.table.dto.ApiError;
 import com.selassies.table.dto.CreateReservationRequest;
 import com.selassies.table.dto.ReservationDetails;
 import com.selassies.table.dto.ReservationHistoryEntry;
 import com.selassies.table.dto.ReservationListRequest;
 import com.selassies.table.service.BookingResult;
 import com.selassies.table.service.BookingService;
-import com.selassies.table.web.GlobalExceptionHandler.ApiError;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

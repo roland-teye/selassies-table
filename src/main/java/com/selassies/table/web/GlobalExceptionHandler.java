@@ -13,24 +13,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+import com.selassies.table.dto.ApiError;
 import com.selassies.table.exception.BusinessRuleException;
 import com.selassies.table.exception.InvalidRequestException;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.exception.SlotUnavailableException;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    @Schema(description = "Error body used by every endpoint")
-    public record ApiError(Instant timestamp, int status, String error, String message,
-            @Schema(description = "Problems with individual input fields, by field or header name")
-            Map<String, String> fields,
-            @Schema(description = "Structured data about the request; only present on 409, "
-                    + "where it holds the requested slot")
-            @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> details) {}
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {

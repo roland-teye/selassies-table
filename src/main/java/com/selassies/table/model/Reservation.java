@@ -29,8 +29,8 @@ public class Reservation {
         this.partySize = partySize;
         this.guestName = guestName;
         this.phone = phone;
-        this.status = status != null ? status : ReservationStatus.CONFIRMED;
-        this.createdAt = createdAt != null ? createdAt : Instant.now();
+        this.status = Objects.requireNonNull(status, "status");
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
     }
 
     public Reservation withId(Long newId) {

@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.selassies.table.dto.ApiError;
 import com.selassies.table.dto.AvailabilityRequest;
 import com.selassies.table.dto.AvailableTable;
 import com.selassies.table.service.BookingService;
-import com.selassies.table.web.GlobalExceptionHandler.ApiError;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
