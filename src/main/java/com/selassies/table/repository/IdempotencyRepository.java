@@ -22,8 +22,14 @@ public class IdempotencyRepository {
         return Optional.ofNullable(store.putIfAbsent(record.key(), record));
     }
 
-    public void deleteCreatedBefore(Instant cutoff) {
-        store.values().removeIf(r -> r.createdAt().isBefore(cutoff));
+    public int deleteCreatedBefore(Instant cutoff) {
+        int removed = 0;
+        for (Map.Entry<String, IdempotencyRecord> entry : store.entrySet()) {
+            if (entry.getValue().createdAt().isBefore(cutoff) && store.remove(entry.getKey(), entry.getValue())) {
+                removed++;
+            }
+        }
+        return removed;
     }
 
     public void deleteByKey(String key) {

@@ -19,5 +19,6 @@ final class ApiExamples {
 
     static final String UNPROCESSABLE = """
             {"timestamp":"2026-12-16T10:15:30Z","status":422,"error":"Unprocessable Content",
-             "message":"Reservation cannot be made","fields":{"partySize":"table 3 seats 4"}}""";
+             "message":"Reservation cannot be made",
+             "fields":{"partySize":"party of 6 does not fit table 3, which seats 4"}}""";
 }

@@ -101,13 +101,14 @@ public class BookingService {
                     .orElseThrow(() -> new BusinessRuleException("tableId",
                             "table " + request.tableId() + " does not exist"));
             if (request.partySize() > table.getSeats()) {
-                throw new BusinessRuleException("partySize",
-                        "table " + table.getId() + " seats " + table.getSeats());
+                throw new BusinessRuleException("partySize", "party of " + request.partySize()
+                    + " does not fit table " + table.getId() + ", which seats " + table.getSeats());
             }
             LocalDateTime start = request.date().atTime(request.time());
             checkBookable(start);
             LocalDateTime end = start.plus(properties.seatingDuration());
             if (!isSlotFree(request.tableId(), start, end)) {
+                log.info("Slot conflict on table {} at {}", request.tableId(), start);
                 throw new SlotUnavailableException(request.tableId(), request.date(),
                     request.time(), request.partySize());
             }
