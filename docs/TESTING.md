@@ -5,7 +5,7 @@ Run everything with `mvn test`.
 | Suite | Kind | Count | What it proves |
 | --- | --- | --- | --- |
 | `ReservationApiTest`, `TableApiTest` | HTTP (existing, unchanged) | 13 | The v1 contract still holds after v1 writes were moved into the booking service. |
-| `BookingApiTest` | HTTP (MockMvc, full Spring context) | 18 | Every v2 status code, header and error shape in the design note; v1 and v2 seeing one store. |
+| `BookingApiTest` | HTTP (MockMvc, full Spring context) | 24 | Every v2 status code, header and error shape in the design note; v1 and v2 seeing one store. |
 | `AvailabilityApiTest` | HTTP (MockMvc, full Spring context) | 8 | Table that fit smallest first, leaves out overlapping, list tables with cancelled bookings. |
 | `BookingServiceTest` | Unit (no Spring, controllable clock) | 16 | Retry safety, concurrency, the conflict and time rules, cancellation, fingerprint. |
 | `IdempotencyRepositoryTest` | Unit | 2 | Keys are never overwritten; expired keys are purged. |

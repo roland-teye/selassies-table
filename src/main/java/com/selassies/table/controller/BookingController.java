@@ -3,8 +3,10 @@ package com.selassies.table.controller;
 import java.net.URI;
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,6 +18,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.selassies.table.dto.CreateReservationRequest;
 import com.selassies.table.dto.ReservationDetails;
 import com.selassies.table.dto.ReservationHistoryEntry;
+import com.selassies.table.dto.ReservationListRequest;
 import com.selassies.table.service.BookingResult;
 import com.selassies.table.service.BookingService;
 import com.selassies.table.web.GlobalExceptionHandler.ApiError;
@@ -96,6 +99,23 @@ public class BookingController {
         }
         return response.body(result.reservation());
     }
+
+    @Operation(summary = "List reservations",
+                description = "All reservations from v1 and v2, including cancelled ones, in time order. "
+                        + "Filter by date, status, or both.")
+        @ApiResponses({
+                @ApiResponse(responseCode = "200", description = "Reservations; empty if none match",
+                        content = @Content(mediaType = "application/json",
+                                array = @ArraySchema(schema = @Schema(implementation = ReservationDetails.class)))),
+                @ApiResponse(responseCode = "400", description = "Malformed date or unknown status",
+                        content = @Content(mediaType = "application/json",
+                                schema = @Schema(implementation = ApiError.class),
+                                examples = @ExampleObject(value = ApiExamples.BAD_REQUEST)))
+        })
+        @GetMapping
+        public List<ReservationDetails> list(@ParameterObject @Valid @ModelAttribute ReservationListRequest query) {
+        return bookings.list(query.date(), query.status());
+        }
 
     @Operation(summary = "Get a reservation", description = "Returns confirmed and cancelled reservations.")
     @ApiResponses({

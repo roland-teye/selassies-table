@@ -36,6 +36,7 @@ mvn test                 # all tests
 | Method | Path | What it does |
 | --- | --- | --- |
 | POST | `/api/v2/reservations` | Reserve a table. Requires an `Idempotency-Key` header (UUID). A retry with the same key and body returns the original `201` with `Idempotent-Replayed: true` and creates nothing new. |
+| GET | `/api/v2/reservations` | List reservations, optional query parameters for date and status |
 | GET | `/api/v2/reservations/{id}` | Fetch a reservation, including cancelled ones |
 | POST | `/api/v2/reservations/{id}/cancellation` | Cancel a reservation; it is kept, marked `CANCELLED`. Safe to repeat. |
 | GET | `/api/v2/reservations/{id}/history` | Every change to the reservation, oldest first, from v1 and v2 |

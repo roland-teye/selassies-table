@@ -24,6 +24,7 @@ All new endpoints live under `/api/v2`. JSON in and out.
 | GET | `/api/v2/reservations/{id}` | **200 OK** (confirmed or cancelled) | 404 | Yes (safe method) |
 | POST | `/api/v2/reservations/{id}/cancellation` | **200 OK**, reservation with `status: CANCELLED` | 404 | Yes: cancelling an already-cancelled reservation returns 200 with the same state and adds no event |
 | GET | `/api/v2/reservations/{id}/history` | **200 OK**, list of events, oldest first | 404 | Yes (safe method) |
+| GET | `/api/v2/reservations?date=&status=` | **200 OK**, list in time order (all channels, including cancelled) | 400 | Yes (safe method) |
 
 ### Status codes and why
 

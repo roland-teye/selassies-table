@@ -122,6 +122,15 @@ public class BookingService {
         }
     }
 
+    public List<ReservationDetails> list(LocalDate date, ReservationStatus status) {
+        List<Reservation> found = date == null ? reservations.findAll() : reservations.findByDate(date);
+        return found.stream()
+                .filter(r -> status == null || r.getStatus() == status)
+                .sorted(Comparator.comparing(Reservation::startsAt).thenComparing(Reservation::getId))
+                .map(BookingService::toDetails)
+                .toList();
+    }
+
     public ReservationDetails get(Long id) {
         return toDetails(find(id));
     }

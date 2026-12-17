@@ -1,24 +1,25 @@
 package com.selassies.table.service;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.selassies.table.dto.ReservationRequest;
 import com.selassies.table.dto.ReservationResponse;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.model.Reservation;
 import com.selassies.table.repository.ReservationRepository;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.util.List;
 
 @Service
 public class ReservationService {
 
     private final ReservationRepository reservations;
-    private final BookingService bookings;
+    private final BookingService bookingservice;
 
-    public ReservationService(ReservationRepository reservations, BookingService bookings) {
+    public ReservationService(ReservationRepository reservations, BookingService bookingservice) {
         this.reservations = reservations;
-        this.bookings = bookings;
+        this.bookingservice = bookingservice;
     }
 
     public List<ReservationResponse> list(LocalDate date) {
@@ -34,15 +35,15 @@ public class ReservationService {
     }
 
     public ReservationResponse create(ReservationRequest request) {
-        return toResponse(bookings.createLegacy(request));
+        return toResponse(bookingservice.createLegacy(request));
     }
 
     public ReservationResponse update(Long id, ReservationRequest request) {
-        return toResponse(bookings.updateLegacy(id, request));
+        return toResponse(bookingservice.updateLegacy(id, request));
     }
 
     public void delete(Long id) {
-        bookings.cancelLegacy(id);
+        bookingservice.cancelLegacy(id);
     }
 
     static ReservationResponse toResponse(Reservation r) {
