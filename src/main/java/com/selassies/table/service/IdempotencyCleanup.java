@@ -1,11 +1,12 @@
 package com.selassies.table.service;
 
-import com.selassies.table.config.ReservationProperties;
-import com.selassies.table.repository.IdempotencyRepository;
+import java.time.Clock;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.time.Clock;
+import com.selassies.table.config.ReservationProperties;
+import com.selassies.table.repository.IdempotencyRepository;
 
 @Component
 public class IdempotencyCleanup {
@@ -20,7 +21,7 @@ public class IdempotencyCleanup {
         this.clock = clock;
     }
 
-    @Scheduled(fixedRateString = "PT1H")
+    @Scheduled(fixedRateString = "${selassies.reservations.idempotency-purge-interval:PT1H}")
     public void removeExpiredKeys() {
         idempotency.deleteCreatedBefore(clock.instant().minus(properties.idempotencyTtl()));
     }

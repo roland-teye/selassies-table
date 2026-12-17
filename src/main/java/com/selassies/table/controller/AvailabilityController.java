@@ -27,10 +27,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v2/availability")
 public class AvailabilityController {
 
-    private final BookingService bookingservice;
+    private final BookingService bookingService;
 
-    public AvailabilityController(BookingService bookingservice) {
-        this.bookingservice = bookingservice;
+    public AvailabilityController(BookingService bookingService) {
+        this.bookingService = bookingService;
     }
 
     @Operation(summary = "Find free tables",
@@ -49,6 +49,6 @@ public class AvailabilityController {
     })
     @GetMapping
     public List<AvailableTable> find(@ParameterObject @Valid @ModelAttribute AvailabilityRequest request) {
-        return bookingservice.availableTables(request.date(), request.time(), request.partySize());
+        return bookingService.availableTables(request.date(), request.time(), request.partySize());
     }
 }

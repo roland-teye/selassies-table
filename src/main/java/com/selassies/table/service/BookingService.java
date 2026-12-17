@@ -11,6 +11,7 @@ import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -68,7 +69,8 @@ public class BookingService {
 
     public BookingService(ReservationRepository reservations, DiningTableRepository tables,
                           IdempotencyRepository idempotency, ReservationEventRepository events,
-                          ApplicationEventPublisher publisher, ReservationProperties properties, Clock clock) {
+                          ApplicationEventPublisher publisher,
+                          ReservationProperties properties, Clock clock) {
         this.reservations = reservations;
         this.tables = tables;
         this.idempotency = idempotency;
@@ -88,7 +90,8 @@ public class BookingService {
             if (previous.isPresent()) {
                 IdempotencyRecord record = previous.get();
                 if (!record.fingerprint().equals(fingerprint)) {
-                    throw new BusinessRuleException(KEY_FIELD, "was already used for a different reservation request");
+                    throw new BusinessRuleException(KEY_FIELD,
+                         "was already used for a different reservation request");
                 }
                 log.info("Replayed create for reservation {}", record.snapshot().getId());
                 return new BookingResult(toDetails(record.snapshot()), true);
@@ -105,14 +108,15 @@ public class BookingService {
             checkBookable(start);
             LocalDateTime end = start.plus(properties.seatingDuration());
             if (!isSlotFree(request.tableId(), start, end)) {
-                throw new SlotUnavailableException(request.tableId(), request.date(), request.time(),
-                        request.partySize());
+                throw new SlotUnavailableException(request.tableId(), request.date(),
+                    request.time(), request.partySize());
             }
 
             Instant now = clock.instant();
-            Reservation saved = reservations.save(new Reservation(null, request.tableId(), request.date(),
-                    request.time(), end, request.partySize(), request.guestName(), request.phone(),
-                    ReservationStatus.CONFIRMED, now));
+            Reservation saved = reservations.save(
+                new Reservation(null, request.tableId(), request.date(), request.time(), end,
+                request.partySize(), request.guestName(), request.phone(),
+                ReservationStatus.CONFIRMED, now));
             events.append(new ReservationEvent(saved.getId(), ReservationEventType.CREATED, now,
                     ReservationChannel.API_V2, key, describe(saved)));
             idempotency.saveIfAbsent(new IdempotencyRecord(key, fingerprint, saved, now));
@@ -154,13 +158,16 @@ public class BookingService {
             throw new NotFoundException("Reservation " + id + " not found");
         }
         return found.stream()
-                .map(e -> new ReservationHistoryEntry(e.type(), e.at(), e.channel(), e.idempotencyKey(), e.detail()))
+                .map(e -> new ReservationHistoryEntry(
+                    e.type(), e.at(), e.channel(), e.idempotencyKey(), e.detail()
+                ))
                 .toList();
     }
 
     // True if no active reservation on the table overlaps the window [start, end).
     public boolean isSlotFree(Long tableId, LocalDateTime start, LocalDateTime end) {
-        return reservations.findActiveByTableBetween(tableId, start.toLocalDate().minusDays(1), end.toLocalDate())
+        return reservations
+                .findActiveByTableBetween(tableId, start.toLocalDate().minusDays(1), end.toLocalDate())
                 .stream()
                 .noneMatch(existing -> start.isBefore(existing.getEndsAt()) && existing.startsAt().isBefore(end));
     }
@@ -186,7 +193,8 @@ public class BookingService {
                     request.time(), endFor(request), request.partySize(), request.guestName(), request.phone(),
                     current.getStatus(), current.getCreatedAt()));
             events.append(new ReservationEvent(id, ReservationEventType.UPDATED, clock.instant(),
-                    ReservationChannel.API_V1, null, "from " + describe(current) + " to " + describe(saved)));
+                    ReservationChannel.API_V1, null, "from " + describe(current)
+                    + " to " + describe(saved)));
             return saved;
         }
     }
@@ -209,7 +217,8 @@ public class BookingService {
 
     // Called after the lock is released.
     private void publishCancelled(Reservation reservation) {
-        publisher.publishEvent(new ReservationCancelledEvent(reservation.getId(), reservation.getTableId(), reservation.getDate(), reservation.getTime()));
+        publisher.publishEvent(new ReservationCancelledEvent(reservation.getId(), reservation.getTableId(),
+                reservation.getDate(), reservation.getTime()));
     }
 
     private void checkBookable(LocalDateTime start) {
@@ -279,12 +288,12 @@ public class BookingService {
         if (!UUID_FORMAT.matcher(trimmed).matches()) {
             throw new InvalidRequestException(KEY_FIELD, "must be a UUID");
         }
-        return trimmed.toLowerCase();
+        return trimmed.toLowerCase(Locale.ROOT);
     }
 
     private static CreateReservationRequest normalise(CreateReservationRequest request) {
-        return new CreateReservationRequest(request.tableId(), request.date(), request.time(), request.partySize(),
-                request.guestName().trim(), request.phone().trim());
+        return new CreateReservationRequest(request.tableId(), request.date(), request.time(),
+                request.partySize(), request.guestName().trim(), request.phone().trim());
     }
 
     static String fingerprint(CreateReservationRequest request) {
@@ -297,7 +306,8 @@ public class BookingService {
         canonical.put("time", request.time().toString());
         String json = CANONICAL_JSON.writeValueAsString(canonical);
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(json.getBytes(StandardCharsets.UTF_8));
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                                .digest(json.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required by every JVM", e);
@@ -305,11 +315,14 @@ public class BookingService {
     }
 
     private static String describe(Reservation reservation) {
-        return "table " + reservation.getTableId() + ", " + reservation.getDate() + " " + reservation.getTime() + ", party of " + reservation.getPartySize();
+        return "table " + reservation.getTableId() + ", " + reservation.getDate()
+                + " " + reservation.getTime() + ", party of " + reservation.getPartySize();
     }
 
     static ReservationDetails toDetails(Reservation reservation) {
-        return new ReservationDetails(reservation.getId(), reservation.getTableId(), reservation.getDate(), reservation.getTime(), reservation.getEndsAt(),
-                reservation.getPartySize(), reservation.getGuestName(), reservation.getPhone(), reservation.getStatus(), reservation.getCreatedAt());
+        return new ReservationDetails(reservation.getId(), reservation.getTableId(),
+                reservation.getDate(), reservation.getTime(), reservation.getEndsAt(),
+                reservation.getPartySize(), reservation.getGuestName(), reservation.getPhone(),
+                reservation.getStatus(), reservation.getCreatedAt());
     }
 }

@@ -6,7 +6,7 @@ Run everything with `mvn test`.
 | --- | --- | --- | --- |
 | `ReservationApiTest`, `TableApiTest` | HTTP (existing, unchanged) | 13 | The v1 contract still holds after v1 writes were moved into the booking service. |
 | `BookingApiTest` | HTTP (MockMvc, full Spring context) | 24 | Every v2 status code, header and error shape in the design note; v1 and v2 seeing one store. |
-| `AvailabilityApiTest` | HTTP (MockMvc, full Spring context) | 8 | Table that fit smallest first, leaves out overlapping, list tables with cancelled bookings. |
+| `AvailabilityApiTest` | HTTP (MockMvc, full Spring context) | 8 | Tables that fit, smallest first; leaves out overlapping bookings; lists a table again after its booking is cancelled. |
 | `BookingServiceTest` | Unit (no Spring, controllable clock) | 16 | Retry safety, concurrency, the conflict and time rules, cancellation, fingerprint. |
 | `IdempotencyRepositoryTest` | Unit | 2 | Keys are never overwritten; expired keys are purged. |
 
@@ -22,6 +22,8 @@ Run everything with `mvn test`.
   reused key).
 - Time rules: 23:00 vs 23:30, a late booking vs one after midnight on the next day, back-to-back bookings.
 - v1 interplay: soft DELETE, UPDATED event for PUT, v2 bookings listed by v1.
+-List reservations with optional query parameters filter for date and status
+-Available tables for booking a reservation with required query parameters for date, time and party size
 
 ## Not covered, and why
 

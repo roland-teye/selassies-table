@@ -26,12 +26,11 @@ public class GlobalExceptionHandler {
 
     @Schema(description = "Error body used by every endpoint")
     public record ApiError(Instant timestamp, int status, String error, String message,
-                        @Schema(description = "Problems with individual input fields, by field or header name")
-                        Map<String, String> fields,
-                        @Schema(description = "Structured data about the request; only present on 409, "
-                                + "where it holds the requested slot")
-                        @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> details) {}
-
+            @Schema(description = "Problems with individual input fields, by field or header name")
+            Map<String, String> fields,
+            @Schema(description = "Structured data about the request; only present on 409, "
+                    + "where it holds the requested slot")
+            @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, Object> details) {}
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {
@@ -42,7 +41,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> invalid(MethodArgumentNotValidException ex) {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(f -> fields.put(f.getField(),
-            f.isBindingFailure() ? "has the wrong format" : f.getDefaultMessage()));
+                f.isBindingFailure() ? "has the wrong format" : f.getDefaultMessage()));
         return build(HttpStatus.BAD_REQUEST, "Invalid request", fields);
     }
 
@@ -87,7 +86,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields,
-                                           Map<String, Object> details) {
+            Map<String, Object> details) {
         return ResponseEntity.status(status)
                 .body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, fields, details));
     }

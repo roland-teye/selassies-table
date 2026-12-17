@@ -54,6 +54,4 @@ public class ReservationRepository {
                 .filter(reservation -> !reservation.getDate().isBefore(from) && !reservation.getDate().isAfter(to))
                 .toList();
     }
-
-    public void deleteById(Long id) { store.remove(id); }
 }

@@ -27,7 +27,9 @@ mvn spring-boot:run      # API on http://localhost:8080
 mvn test                 # all tests
 ```
 
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- Swagger UI: 
+http://localhost:8080/swagger-ui.html
+http://localhost:8080/v3/api-docs
 
 ## Endpoints
 
@@ -92,3 +94,16 @@ src/main/java/com/selassies/table
 ├── service/      BookingService (all booking rules and the lock), v1 ReservationService, TableService
 └── web/          GlobalExceptionHandler: exceptions to status codes and ApiError
 ```
+
+## Known limitations
+ 
+- **One instance only.** Retry safety and conflict detection rely on a lock inside the application.
+  Running several instances would need the same guarantees from a database.
+- **In memory.** A restart clears reservations, history and idempotency keys together.
+- **v1 can still double-book.** Adding a 409 to v1 would break its contract; the plan is to move the
+  booking app to v2 and then deprecate the v1 write endpoints.
+- **Keys expire after 24 hours.** A retry after that is treated as a new booking and gets a 409 against
+  the diner's own reservation.
+- **No authentication or authorisation.** Any caller can list reservations, including guest names and
+phone numbers, as the v1 API already allowed. The API is meant to run behind the restaurant's own
+gateway; adding authentication (staff vs diner roles) is the first step before exposing it publicly.

@@ -25,7 +25,7 @@ public record CreateReservationRequest(
         @Schema(example = "0209988776") @NotBlank
         @Pattern(
             regexp = "^\\s*(?:\\+233|233|0)(?:2[04567]|5[0345679])\\d{7}\\s*$",
-            message = "Must be a valid Ghana phone number (e.g., 0241234567 or +233241234567)"
+            message = "must be a valid Ghana phone number (e.g., 0241234567 or +233241234567)"
         )
         String phone) {
 }

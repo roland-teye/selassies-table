@@ -50,7 +50,7 @@ class BookingServiceTest {
     private final BookingService service = new BookingService(reservations, new DiningTableRepository(),
             new IdempotencyRepository(), events, published::add,
             new ReservationProperties(Duration.ofMinutes(120), Duration.ofHours(24), ZoneId.of("Africa/Accra"),
-                    LocalTime.of(12, 0), LocalTime.of(23, 30)),
+                    Duration.ofHours(1), LocalTime.of(12, 0), LocalTime.of(23, 30)),
             clock);
 
     private static CreateReservationRequest request(String time) {

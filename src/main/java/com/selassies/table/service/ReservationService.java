@@ -15,11 +15,11 @@ import com.selassies.table.repository.ReservationRepository;
 public class ReservationService {
 
     private final ReservationRepository reservations;
-    private final BookingService bookingservice;
+    private final BookingService bookingService;
 
-    public ReservationService(ReservationRepository reservations, BookingService bookingservice) {
+    public ReservationService(ReservationRepository reservations, BookingService bookingService) {
         this.reservations = reservations;
-        this.bookingservice = bookingservice;
+        this.bookingService = bookingService;
     }
 
     public List<ReservationResponse> list(LocalDate date) {
@@ -35,15 +35,15 @@ public class ReservationService {
     }
 
     public ReservationResponse create(ReservationRequest request) {
-        return toResponse(bookingservice.createLegacy(request));
+        return toResponse(bookingService.createLegacy(request));
     }
 
     public ReservationResponse update(Long id, ReservationRequest request) {
-        return toResponse(bookingservice.updateLegacy(id, request));
+        return toResponse(bookingService.updateLegacy(id, request));
     }
 
     public void delete(Long id) {
-        bookingservice.cancelLegacy(id);
+        bookingService.cancelLegacy(id);
     }
 
     static ReservationResponse toResponse(Reservation r) {

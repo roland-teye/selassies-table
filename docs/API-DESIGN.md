@@ -196,7 +196,7 @@ The waitlist can be added without redesigning this feature:
 3. **Every cancellation (v1 or v2) publishes a `ReservationCancelledEvent`** after the cancellation is
    saved and the lock is released. Nothing listens to it today. The waitlist will add a listener that
    offers the freed slot to the next diner, without changing the reservation service.
-4. **A failing listener cannot break a cancellation.** Listeners run asynchronously (`@Async`), so the
+4. **A failing listener cannot break a cancellation.** Listeners will run asynchronously (`@Async`), so the
    cancellation is already saved and its response already decided; a listener error is logged and does
    not reach the client. In production, an outbox table would make sure an event is not lost if the
    process stops between saving and publishing.
