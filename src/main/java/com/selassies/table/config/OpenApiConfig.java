@@ -22,6 +22,9 @@ public class OpenApiConfig {
                         of that attempt: a retry returns the original `201` instead of creating a duplicate.
 
                         **`/api/reservations`** (v1) is unchanged for the current booking app. Cancelled \
-                        reservations are hidden from it."""));
+                        reservations are hidden from it.
+                    
+                        **Security:** this API has no authentication. Responses include guest names and phone numbers, so \
+                        it must run behind the restaurant's own gateway and must not be exposed publicly as it is."""));
     }
 }

@@ -11,6 +11,11 @@ import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.model.Reservation;
 import com.selassies.table.repository.ReservationRepository;
 
+/**
+ * The v1 reservation API. Reads keep v1's view (cancelled reservations are hidden). Writes are
+ * delegated to {@link BookingService} so that v1 and v2 share one lock and one history; this
+ * class only adapts v1's request and response types and is not a second implementation.
+ */
 @Service
 public class ReservationService {
 

@@ -27,9 +27,8 @@ mvn spring-boot:run      # API on http://localhost:8080
 mvn test                 # all tests
 ```
 
-- Swagger UI: 
-http://localhost:8080/swagger-ui.html
-http://localhost:8080/v3/api-docs
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
 
 ## Endpoints
 
@@ -44,7 +43,7 @@ http://localhost:8080/v3/api-docs
 | GET | `/api/v2/reservations/{id}/history` | Every change to the reservation, oldest first, from v1 and v2 |
 | GET | `/api/v2/availability?date=&time=&partySize=` | Tables free for that seating and big enough for the party, smallest first |
 
-Status codes: `201` created or replayed, `400` invalid input or key, `404` unknown reservation in the
+Status codes: `201` created, or replayed with `Idempotent-Replayed: true`, `400` invalid input or key, `404` unknown reservation in the
 URI, `409` slot already taken (with the requested slot in `details`), `422` request breaks a booking
 rule (unknown table, party too big, past time, outside seating hours, key reused with a different body).
 
@@ -96,7 +95,7 @@ src/main/java/com/selassies/table
 ```
 
 ## Known limitations
- 
+
 - **One instance only.** Retry safety and conflict detection rely on a lock inside the application.
   Running several instances would need the same guarantees from a database.
 - **In memory.** A restart clears reservations, history and idempotency keys together.
@@ -105,5 +104,8 @@ src/main/java/com/selassies/table
 - **Keys expire after 24 hours.** A retry after that is treated as a new booking and gets a 409 against
   the diner's own reservation.
 - **No authentication or authorisation.** Any caller can list reservations, including guest names and
-phone numbers, as the v1 API already allowed. The API is meant to run behind the restaurant's own
-gateway; adding authentication (staff vs diner roles) is the first step before exposing it publicly.
+  phone numbers, as the v1 API already allowed. The API is meant to run behind the restaurant's own
+  gateway; adding authentication (staff vs diner roles) is the first step before exposing it publicly.
+- **v1 accepts any non-blank phone number.** v2 validates the format; tightening v1 would reject
+  requests the current booking app may already send, so it is left as it was.
+  
