@@ -1,27 +1,51 @@
 # Selassie's Table: Reservations API
 
-Starter repository for the **Spring Web Fundamentals** applied lab. Read the lab
-brief alongside this repository; it explains the business, what you must deliver,
-and how your work is assessed.
+A layered Spring Boot API (controller, service, repository) for Selassie's Table. It lists tables and
+manages reservations. This version adds a **retry-safe reserve-a-table feature** under `/api/v2`,
+keeps a full history of every reservation, and leaves the original `/api/tables` and
+`/api/reservations` endpoints working exactly as the booking app expects.
 
-## What this is
+## Documents
 
-The working, layered Spring Boot API (Spring Boot 4.1, JDK 21) that Selassie's Table's
-booking app uses today: controller, service and repository layers, request and response
-DTOs with validation, and a global error handler. It stores data in memory.
+| Document | What it covers |
+| --- | --- |
+| [docs/API-DESIGN.md](docs/API-DESIGN.md) | Resource model, URIs, verbs, status codes, retry behaviour, conflict rules, v1 compatibility, waitlist readiness (revised after design review) |
+| [docs/DESIGN-RATIONALE.md](docs/DESIGN-RATIONALE.md) | Why the retry-safety mechanism and status codes were chosen, how the waitlist fits, the improvement beyond the brief |
+| [docs/TESTING.md](docs/TESTING.md) | What the tests cover and what they do not |
 
-## Running it
+## Requirements
 
-Needs JDK 21 and Maven.
+- JDK 21
+- Maven 3.9 or later
+
+No database or other service is needed; data is held in memory and reset on every start.
+
+## Running
 
 ```bash
-mvn spring-boot:run      # starts the API on http://localhost:8080
-mvn test                 # runs the existing tests
+mvn spring-boot:run      # API on http://localhost:8080
+mvn test                 # all tests
 ```
 
-The API description is at `http://localhost:8080/swagger-ui.html`.
+- Swagger UI: http://localhost:8080/swagger-ui.html
 
-## The endpoints today
+## Endpoints
+
+### New (v2)
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/v2/reservations` | Reserve a table. Requires an `Idempotency-Key` header (UUID). A retry with the same key and body returns the original `201` with `Idempotent-Replayed: true` and creates nothing new. |
+| GET | `/api/v2/reservations/{id}` | Fetch a reservation, including cancelled ones |
+| POST | `/api/v2/reservations/{id}/cancellation` | Cancel a reservation; it is kept, marked `CANCELLED`. Safe to repeat. |
+| GET | `/api/v2/reservations/{id}/history` | Every change to the reservation, oldest first, from v1 and v2 |
+| GET | `/api/v2/availability?date=&time=&partySize=` | Tables free for that seating and big enough for the party, smallest first |
+
+Status codes: `201` created or replayed, `400` invalid input or key, `404` unknown reservation in the
+URI, `409` slot already taken (with the requested slot in `details`), `422` request breaks a booking
+rule (unknown table, party too big, past time, outside seating hours, key reused with a different body).
+
+### Original (v1, unchanged contract)
 
 | Method | Path | What it does |
 | --- | --- | --- |
@@ -36,9 +60,34 @@ The API description is at `http://localhost:8080/swagger-ui.html`.
 | PUT | `/api/reservations/{id}` | Change a reservation |
 | DELETE | `/api/reservations/{id}` | Cancel a reservation |
 
-The booking app depends on these endpoints, and the existing tests describe how they
-behave today. Both must still hold when you are done.
+The v1 URIs, status codes and bodies are unchanged and the original 13 tests still pass. Internally,
+v1 writes now go through the same service as v2, so they are recorded in the history; a v1 `DELETE`
+cancels the reservation instead of erasing it, and cancelled reservations are hidden from v1. The v1
+OpenAPI description is as it was in the starter; v2 is documented in full, error shapes included.
 
-## What to hand in
+## Configuration
 
-See the lab brief. You will talk through your work in a live review.
+All settings are in `src/main/resources/application.properties`.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `selassies.reservations.seating-duration` | `120m` | How long a reservation holds its table. Stored on each reservation when made, so changing it does not affect existing bookings. |
+| `selassies.reservations.idempotency-ttl` | `24h` | How long an `Idempotency-Key` is remembered |
+| `selassies.reservations.restaurant-zone` | `Africa/Accra` | Time zone used for "in the past" and seating hours |
+| `selassies.reservations.first-seating` | `12:00` | Earliest start time for a v2 booking |
+| `selassies.reservations.last-seating` | `23:30` | Latest start time for a v2 booking |
+
+## Project layout
+
+```
+src/main/java/com/selassies/table
+├── config/       settings, Clock bean, OpenAPI info
+├── controller/   HTTP only: v1 controllers, BookingController, AvailabilityController
+├── dto/          request and response records with Bean Validation
+├── event/        ReservationCancelledEvent (for the future waitlist)
+├── exception/    business exceptions; no HTTP knowledge
+├── model/        Reservation, ReservationEvent, IdempotencyRecord, enums
+├── repository/   in-memory stores
+├── service/      BookingService (all booking rules and the lock), v1 ReservationService, TableService
+└── web/          GlobalExceptionHandler: exceptions to status codes and ApiError
+```
