@@ -5,8 +5,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.selassies.table.config.ReservationProperties;
+import com.selassies.table.dto.AvailableTable;
 import com.selassies.table.dto.CreateReservationRequest;
 import com.selassies.table.dto.ReservationDetails;
 import com.selassies.table.dto.ReservationHistoryEntry;
@@ -211,6 +214,20 @@ public class BookingService {
             throw new BusinessRuleException("time",
                     "must be between " + properties.firstSeating() + " and " + properties.lastSeating());
         }
+    }
+
+    public List<AvailableTable> availableTables(LocalDate date, LocalTime time, int partySize) {
+        LocalDateTime start = date.atTime(time);
+        checkBookable(start);
+        LocalDateTime end = start.plus(properties.seatingDuration());
+
+        return tables.findAll().stream()
+                .filter(table -> table.getSeats() >= partySize)
+                .filter(table -> isSlotFree(table.getId(), start, end))
+                .sorted(Comparator.comparingInt(DiningTable::getSeats).thenComparing(DiningTable::getId))
+                .map(table -> new AvailableTable(table.getId(), table.getLabel(), table.getSeats(),
+                        table.getArea(), end))
+                .toList();
     }
 
     private LocalDateTime endFor(ReservationRequest request) {

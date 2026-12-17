@@ -203,6 +203,17 @@ class BookingServiceTest {
         assertNotEquals(BookingService.fingerprint(a), BookingService.fingerprint(b));
     }
 
+    @Test
+    void availabilityLeavesOutATableBookedJustAfterMidnight() {
+        service.createLegacy(new ReservationRequest(3L, XMAS.plusDays(1), LocalTime.of(0, 30), 2,
+                "Kofi Mensah", "0201234567"));
+
+        List<Long> free = service.availableTables(XMAS, LocalTime.of(23, 30), 3).stream()
+                .map(t -> t.tableId()).toList();
+
+        assertEquals(List.of(2L, 4L), free);
+    }
+
 
 
     private List<BookingResult> runTogether(ThrowingTask task) throws Exception {

@@ -236,3 +236,28 @@ The waitlist can be added without redesigning this feature:
 | Waitlist | Structured `details` on 409; listeners run asynchronously so they cannot break a cancellation (§2, §6). |
 | Past and opening hours | 422 for past start or outside seating hours, in the restaurant's time zone (§4). |
 | Proof | Test list added (§7). |
+
+## 8. Improvement: availability search
+
+GET /api/v2/availability?date=2030-12-24&time=19:30&partySize=3
+
+Returns every table that seats the party and has no active reservation overlapping the seating
+window, smallest suitable table first (ties by id). Each entry includes when the seating would end.
+
+| Case | Response |
+| --- | --- |
+| Tables free | 200, list |
+| Nothing free or nothing big enough | 200, empty list |
+| Parameter missing or wrongly formatted | 400, `fields.<parameter>` |
+| Time in the past or outside seating hours | 422, `fields.date` / `fields.time` (same rule as booking) |
+
+**Why:** today a diner learns a table is taken only by trying to book it and getting a 409. Showing
+only bookable tables means fewer failed bookings and fewer diners giving up. Listing the smallest
+suitable table first keeps large tables free for large parties, so more covers are seated.
+
+**Consistency with booking:** availability uses the same `isSlotFree` check and the same time rules
+as `POST /api/v2/reservations`, so a table that is listed would be accepted at that moment.
+
+**Snapshot, not a hold:** availability takes no lock and reserves nothing. Another diner can book a
+listed table a moment later; the booking then returns 409. Holding tables would need expiry and
+clean-up, which is not worth it at this booking rate.
